@@ -24,7 +24,6 @@ import { CheckableParagraph, registerIsShoppingModeActive as checklistRegisterIs
 import { ScrollTo } from './scroll-to-extension'
 import { TabHandler } from './tab-handler-extension'
 import { TiptapHelper } from "./tiptap-helper";
-// import { ImageResizeHandler } from "./image-resize-handler-extension"
 
 export { exportAsPlainText, exportChecklistAsPlainText } from './tiptap-plain-text-exporter'
 export { CheckableParagraphHelper } from './checkable-paragraph-extension'
@@ -65,8 +64,14 @@ export function initializeEditor(editorElement: HTMLElement): any {
         HorizontalRule,
         // Image.configure({
         //   inline: true,
+        //   resize: {
+        //     enabled: true,
+        //     directions: ['bottom-right', 'top-right', 'bottom-left'],
+        //     minWidth: 10,
+        //     minHeight: 10,
+        //     alwaysPreserveAspectRatio: true,
+        //   }
         // }),
-        // ImageResizeHandler,
         Italic,
         CustomLink.configure({
           autolink: false,

@@ -47,6 +47,7 @@ note_list_unordered = Felsorolás
 note_code = Kódblokk
 note_quotation = Idézet
 note_link = Hivatkozás
+note_image = Insert image
 note_header1 = Címsor 1
 note_header2 = Címsor 2
 note_header3 = Címsor 3

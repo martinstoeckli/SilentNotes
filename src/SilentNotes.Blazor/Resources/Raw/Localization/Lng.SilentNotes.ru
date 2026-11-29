@@ -47,6 +47,7 @@ note_list_unordered = Маркированный список
 note_code = Блок кода
 note_quotation = Цитата
 note_link = Ссылка
+note_image = Insert image
 note_header1 = Заголовок 1
 note_header2 = Заголовок 2
 note_header3 = Заголовок 3

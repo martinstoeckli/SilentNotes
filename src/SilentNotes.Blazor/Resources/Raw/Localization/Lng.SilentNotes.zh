@@ -47,6 +47,7 @@ note_list_unordered = 无序列表
 note_code = 代码块
 note_quotation = 引用
 note_link = 链接
+note_image = Insert image
 note_header1 = 一级标题
 note_header2 = 二级标题
 note_header3 = 三级标题
