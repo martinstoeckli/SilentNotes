@@ -28,6 +28,7 @@
 @inject ISynchronizationState SynchronizationState
 @inject ISharingService SharingService
 
+<link href="css/tiptap-editing.css" rel="stylesheet" />
 <style type="text/css">
 	.mud-main-content { background-color: @ViewModel.BackgroundColorHex; }
 	#tag-container {
@@ -161,6 +162,10 @@
 				Icon="@IconService.GetSvgLink(IconNames.Minus)"
 				Disabled="ViewModel.ShoppingModeActive">@LanguageService["note_horizontal_rule"]</MudMenuItem>
 
+			@* <MudMenuItem
+				Icon="@IconService.GetSvgLink(IconNames.Image)"
+				Disabled="ViewModel.ShoppingModeActive">@LanguageService["note_image"]</MudMenuItem> *@
+
 			<MudDivider/>
 
 			<MudMenuItem OnClick="@(() => ShareNote())"
@@ -288,6 +293,7 @@
 		IconNames.FormatStrikethrough,
 		IconNames.FormatListNumbers,
 		IconNames.FormatListBulleted,
+		IconNames.Image,
 		IconNames.CodeBraces,
 		IconNames.FormatQuoteClose,
 		IconNames.LinkVariant,

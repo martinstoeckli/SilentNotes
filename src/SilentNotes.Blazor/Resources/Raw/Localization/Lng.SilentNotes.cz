@@ -47,6 +47,7 @@ note_list_unordered = Seznam
 note_code = Blok kódu
 note_quotation = Citace
 note_link = Odkaz
+note_image = Insert image
 note_header1 = Nadpis úr. 1
 note_header2 = Nadpis úr. 2
 note_header3 = Nadpis úr. 3

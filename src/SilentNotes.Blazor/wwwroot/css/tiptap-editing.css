@@ -1,0 +1,30 @@
+﻿/* Image resizing */
+
+.tiptap [data-resize-container] {
+  line-height: 0; /* avoid different height of img and container */
+}
+
+.tiptap [data-resize-container].ProseMirror-selectednode img {
+  outline: 2px solid rgba(32, 144, 234, 0.9); /* draw border around the selected image */
+  outline-offset: -2px;
+}
+
+.tiptap [data-resize-handle] {
+  display: none; /* hidden by default */
+  width: 12px;
+  height: 12px;
+  background: rgba(32, 144, 234, 0.9);
+  border: 2px solid #f8f8f8;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.tiptap [data-resize-container].ProseMirror-selectednode [data-resize-handle] {
+  display: block; /* visible when selected */
+}
+
+/* Center the handles on the corners and set the resize cursors */
+.tiptap [data-resize-handle="top-left"]     { transform: translate(-6px, -6px); cursor: nwse-resize; }
+.tiptap [data-resize-handle="bottom-right"] { transform: translate(6px, 6px);   cursor: nwse-resize; }
+.tiptap [data-resize-handle="top-right"]    { transform: translate(6px, -6px);  cursor: nesw-resize; }
+.tiptap [data-resize-handle="bottom-left"]  { transform: translate(-6px, 6px);  cursor: nesw-resize; }

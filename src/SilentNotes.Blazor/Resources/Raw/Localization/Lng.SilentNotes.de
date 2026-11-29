@@ -47,6 +47,7 @@ note_list_unordered = Aufzählungsliste
 note_code = Code Block
 note_quotation = Zitat
 note_link = Link
+note_image = Bild einfügen
 note_header1 = Überschrift 1
 note_header2 = Überschrift 2
 note_header3 = Überschrift 3

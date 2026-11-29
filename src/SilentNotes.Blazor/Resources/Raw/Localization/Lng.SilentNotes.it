@@ -47,6 +47,7 @@ note_list_unordered = Elenco puntato
 note_code = Blocco di codice
 note_quotation = Citazione
 note_link = Collegamento
+note_image = Insert image
 note_header1 = Intestazione 1
 note_header2 = Intestazione 2
 note_header3 = Intestazione 3

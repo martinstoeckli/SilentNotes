@@ -47,6 +47,7 @@ note_list_unordered = Standart liste
 note_code = Kod
 note_quotation = Alıntı
 note_link = Link
+note_image = Insert image
 note_header1 = Başlık 1
 note_header2 = Başlık 2
 note_header3 = Başlık 3
