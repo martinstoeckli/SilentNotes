@@ -11,6 +11,14 @@ public partial class MainPage : ContentPage
     public MainPage()
     {
         InitializeComponent();
+
+#if ANDROID
+        // Workaround: SafeArea for softkeyboard is handled by ImeInsetsListener in MainActivity.
+        SafeAreaEdges = System.OperatingSystem.IsAndroidVersionAtLeast(35)
+            ? SafeAreaEdges.Container
+            : SafeAreaEdges.All;
+#endif
+
         blazorWebView.StartPath = StartRoute;
         blazorWebView.BlazorWebViewInitializing += WebViewInitializingEventHandler;
         blazorWebView.BlazorWebViewInitialized += WebViewInitializedEventHandler;

@@ -5,6 +5,7 @@ using Android.Content.PM;
 using Android.OS;
 using Android.Views;
 using AndroidX.Activity;
+using AndroidX.Core.View;
 using SilentNotes.Platforms;
 using SilentNotes.Services;
 using static Android.Views.ViewTreeObserver;
@@ -40,6 +41,12 @@ namespace SilentNotes
             _contentView.ViewTreeObserver.AddOnPreDrawListener(this);
 
             _applicationEventHandler.OnCreate(this);
+
+            // Workaround: for more info see ImeInsetsListener.OnApplyWindowInsets(...).
+            if (System.OperatingSystem.IsAndroidVersionAtLeast(35))
+            {
+                ViewCompat.SetOnApplyWindowInsetsListener(_contentView, new ImeInsetsListener());
+            }
 
             _backPressedHandler = new BackPressedHandler(this);
             OnBackPressedDispatcher.AddCallback(this, _backPressedHandler);
@@ -102,6 +109,32 @@ namespace SilentNotes
                 return true;
             }
             return false;
+        }
+
+        /// <summary>
+        /// Implements Androids OnApplyWindowInsetsListener.
+        /// </summary>
+        /// <remarks>
+        /// See also the declaration of SafeAreaEdges in: <see cref="MainPage.MainPage"/>.
+        /// </remarks>
+        private class ImeInsetsListener : Java.Lang.Object, IOnApplyWindowInsetsListener
+        {
+            public WindowInsetsCompat OnApplyWindowInsets(Android.Views.View view, WindowInsetsCompat insets)
+            {
+                // Workaround: From Android 15+, the SafeAreaEdges="All" seems not to work correctly
+                // on emulators anymore, the app-bar is moved outside of the visible area, making it
+                // impossible to apply formattings. Thus we take care of the soft keyboard inset
+                // ourselves, by declaring SafeAreaEdges="Container" instead of "All".
+                var keyboardInset = insets.GetInsets(WindowInsetsCompat.Type.Ime());
+                var systemBarsInset = insets.GetInsets(WindowInsetsCompat.Type.SystemBars());
+
+                // Only shrink the content by the part of the keyboard that exceeds the system bar.
+                int bottomInset = Math.Max(0, keyboardInset.Bottom - systemBarsInset.Bottom);
+                view.SetPadding(0, 0, 0, bottomInset);
+
+                // Don't consume, MAUI still pads for the system bars (SafeAreaEdges="Container").
+                return insets;
+            }
         }
 
         /// <summary>
