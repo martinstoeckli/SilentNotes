@@ -12,5 +12,3 @@ $Search  = "22846MartinStoeckli"
 $Replace = "devMartinStoeckli"
 
 (Get-Content $Manifest) -replace $Search, $Replace | Set-Content -Path $Manifest -Encoding UTF8
-
-Read-Host -Prompt "Press Enter to exit"

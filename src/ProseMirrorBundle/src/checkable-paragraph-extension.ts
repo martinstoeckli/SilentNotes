@@ -362,11 +362,6 @@ function clickHandler(options: ClickHandlerOptions): Plugin {
         const editor: Editor = options.editor;
         if (clickedOnTheLeftSide) {
           rotateNodeState(editor, pos);
-          // On Android the keyboard can popup, which changes the focus and causes a scrolling to
-          // the selected element, thus we select the text to prevent scrolling to the top.
-          if (editor.isEditable) {
-            editor.commands.setTextSelection(pos);
-          }
         }
         else {
           if (!isShoppingModeActive()) {
@@ -382,15 +377,18 @@ function clickHandler(options: ClickHandlerOptions): Plugin {
 function rotateNodeState(editor: Editor, pos: number) {
   const resolvedPos = resolvePos(editor, pos);
   const nodeInfo = findParentNodeClosestToPos(resolvedPos, node => CheckableParagraphHelper.isParagraph(editor, node));
-  if (nodeInfo.node != null) {
-    const {node, pos} = nodeInfo;
+  if (nodeInfo?.node != null) {
+    const newAttributes = { htmlElementClass: rotateState(nodeInfo.node.attrs.htmlElementClass) };
+    let tr = editor.state.tr;
 
-    const newAttributes = { htmlElementClass: rotateState(node.attrs.htmlElementClass) };
-    const tr = editor.state.tr;
-    tr.setNodeMarkup(pos, undefined, {
-      ...node.attrs,
-      ...newAttributes,
-    })
+    // We set the cusor to the checkbox, so that Android does not scroll it outside of the visible
+    // range. Otherwise it may scroll to the top or the bottom.
+    if (editor.isEditable) {
+      const selection = TextSelection.create(editor.state.doc, nodeInfo.pos, nodeInfo.pos);
+      tr = tr.setSelection(selection);
+    }
+
+    tr.setNodeMarkup(nodeInfo.pos, undefined, { ...nodeInfo.node.attrs, ...newAttributes, });
     editor.view.dispatch(tr);
   }
 }
@@ -407,11 +405,19 @@ function rotateState(state: string): string {
 function deleteNodeAtPos(editor: Editor, pos: number) {
   const resolvedPos = resolvePos(editor, pos);
   const nodeInfo = findParentNodeClosestToPos(resolvedPos, node => CheckableParagraphHelper.isParagraph(editor, node));
-  if (nodeInfo.node != null) {
+  if (nodeInfo?.node != null) {
     const from = resolvedPos.before(nodeInfo.depth);
     const to = resolvedPos.after(nodeInfo.depth);
 
-    const tr = editor.state.tr;
+    let tr = editor.state.tr;
+
+    // We set the cusor to the checkbox, so that Android does not scroll it outside of the visible
+    // range. Otherwise it may scroll to the top or the bottom.
+    if (editor.isEditable) {
+      const selection = TextSelection.create(editor.state.doc, nodeInfo.pos, nodeInfo.pos);
+      tr = tr.setSelection(selection);
+    }
+
     tr.delete(from, to);
     editor.view.dispatch(tr);
   }
