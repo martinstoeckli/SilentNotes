@@ -125,19 +125,20 @@ jobs:
       env:
         KeystorePassword: ${{ secrets.SILENTNOTESANDROIDKEYSTOREPASSWORD }}
 
-    # Build application
-    # The keystore location seems to be relative to the csproj file, so we placed it in the same directory and pass only the filename
-#    - name: Build application
-#      run: dotnet publish "${{ env.Project_Path }}" -c Release -f ${{ env.Target_Framework_Android }} -o ".\bin" -p:AndroidPackageFormats=apk -p:AndroidKeyStore=True -p:AndroidSigningKeyStore=silentnotes.keystore -p:AndroidSigningKeyAlias=androidmartinstoeckli -p:AndroidSigningKeyPass=${{ env.KeystorePassword }} -p:AndroidSigningStorePass=${{ env.KeystorePassword }}
-#      env:
-#        KeystorePassword: ${{ secrets.SILENTNOTESANDROIDKEYSTOREPASSWORD }}
+    # APKs
+    - name: Build 
+      run: dotnet publish "${{ env.Project_Path }}" -c Release -f ${{ env.Target_Framework_Android }} -o ".\bin" -p:RuntimeIdentifierOverride=${{ env.RuntimeIdentifier }} -p:AndroidPackageFormats=apk -p:AndroidKeyStore=True -p:AndroidSigningKeyStore=silentnotes.keystore -p:AndroidSigningKeyAlias=androidmartinstoeckli -p:AndroidSigningKeyPass=${{ env.KeystorePassword }} -p:AndroidSigningStorePass=${{ env.KeystorePassword }}
+      env:
+        KeystorePassword: ${{ secrets.SILENTNOTESANDROIDKEYSTOREPASSWORD }}
+        RuntimeIdentifier: android-arm64
         
     - name: Remove the keystore
       run: Remove-Item -path "${{ env.Keystore_Path }}"
     - name: Remove encoded keystore
       run: Remove-Item -path "${{ env.Keystore_Path }}.asc"
 
-    - name: Report files
+    - name: Debug output files
+      if: true
       run: |
         $files = Get-ChildItem -Path .\bin\* -Recurse -File
         echo "Files in bin\: $files"
@@ -145,8 +146,8 @@ jobs:
     - name: Collect aab files
       run: |
         New-Item -Path ".\artifacts" -ItemType "directory"
-        $aabs = Get-ChildItem -Path .\bin\* -Filter *.aab -Recurse -File
-        Move-Item -Path $aabs[0].FullName -Destination ".\artifacts\"
+        $aabs = Get-ChildItem -Path .\bin\* -Filter *Signed.aab -Recurse -File
+        Move-Item -Path $aabs[0].FullName -Destination ".\artifacts\silentnotes.aab"
 
     - name: Collect apk files
       run: |
