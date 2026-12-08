@@ -137,16 +137,20 @@ jobs:
     - name: Remove encoded keystore
       run: Remove-Item -path "${{ env.Keystore_Path }}.asc"
 
+    - name: Report files
+      run: |
+        $files = Get-ChildItem -Path .\bin\* -Recurse -File
+        echo "Files in bin\: $files"
+
     - name: Collect aab files
       run: |
-        $aabs = Get-ChildItem -Path .\bin\* -Filter *.aab -Recurse -File
         New-Item -Path ".\artifacts" -ItemType "directory"
+        $aabs = Get-ChildItem -Path .\bin\* -Filter *.aab -Recurse -File
         Move-Item -Path $aabs[0].FullName -Destination ".\artifacts\"
 
     - name: Collect apk files
       run: |
         $apks = Get-ChildItem -Path .\bin\* -Filter *Signed.apk -Recurse -File
-        New-Item -Path ".\artifacts" -ItemType "directory"
         Move-Item -Path $apks[0].FullName -Destination ".\artifacts\silentnotes.apk"
 
     # Upload artifacts
