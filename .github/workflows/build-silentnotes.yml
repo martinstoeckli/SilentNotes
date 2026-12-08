@@ -102,7 +102,7 @@ jobs:
     - name: Install MAUI
       run: |
         dotnet workload clean
-        dotnet workload install maui
+        dotnet workload install maui@${{ env.Maui_Version }}
 
     # Log workload version for reproducible builds
     - name: Log used maui version
