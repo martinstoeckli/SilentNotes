@@ -128,12 +128,11 @@ jobs:
     # APKs
     - name: Build 
       run: |
-        dotnet publish "${{ env.Project_Path }}" -c Release -f ${{ env.Target_Framework_Android }} -o ".\bin\all" -p:RuntimeIdentifiers="${{ env.RuntimeIdentifiers }}" -p:AndroidPackageFormats=apk -p:AndroidKeyStore=True -p:AndroidSigningKeyStore=silentnotes.keystore -p:AndroidSigningKeyAlias=androidmartinstoeckli -p:AndroidSigningKeyPass=${{ env.KeystorePassword }} -p:AndroidSigningStorePass=${{ env.KeystorePassword }}
+        dotnet publish "${{ env.Project_Path }}" -c Release -f ${{ env.Target_Framework_Android }} -o ".\bin\all" -p:AndroidPackageFormats=apk -p:AndroidKeyStore=True -p:AndroidSigningKeyStore=silentnotes.keystore -p:AndroidSigningKeyAlias=androidmartinstoeckli -p:AndroidSigningKeyPass=${{ env.KeystorePassword }} -p:AndroidSigningStorePass=${{ env.KeystorePassword }}
         $apks = Get-ChildItem -Path .\bin\all\* -Filter *Signed.apk -Recurse -File
         Move-Item -Path $apks[0].FullName -Destination ".\artifacts\silentnotes.apk"
       env:
         KeystorePassword: ${{ secrets.SILENTNOTESANDROIDKEYSTOREPASSWORD }}
-        RuntimeIdentifiers: android-arm64`;android-x64
 
     - name: Build 
       run: |
