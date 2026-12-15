@@ -4,4 +4,5 @@ SilentNotes version 8.8.8
 * Fixed softkeyboard handling (SafeAreaEdges) for Android 15+ devices.
 * Update to .Net11, Maui 11.0.10, MudBlazor 9.14
 * Update to TipTap 3.32.2
+* Android minimum version 8.0
 * Preparations for image support.
