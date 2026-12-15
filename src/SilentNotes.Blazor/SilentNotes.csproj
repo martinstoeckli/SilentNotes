@@ -25,7 +25,7 @@
 
         <!-- Versions -->
         <ApplicationDisplayVersion>8.8.8</ApplicationDisplayVersion>
-        <ApplicationVersion>104</ApplicationVersion>
+        <ApplicationVersion>105</ApplicationVersion>
 
         <!-- Workaround: for https://github.com/dotnet/maui/issues/12859 -->
         <Version>$(ApplicationDisplayVersion)</Version>
