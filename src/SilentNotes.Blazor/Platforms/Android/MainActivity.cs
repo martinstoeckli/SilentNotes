@@ -24,7 +24,7 @@ namespace SilentNotes
         private readonly ApplicationEventHandler _applicationEventHandler = new ApplicationEventHandler();
         public Guid Id { get; } = Guid.NewGuid();
         private Android.Views.View _contentView;
-        private bool _splashScreenCanBeClosed = false;
+        private volatile bool _splashScreenCanBeClosed = false;
         private BackPressedHandler _backPressedHandler;
 
         protected override void OnCreate(Bundle savedInstanceState)
