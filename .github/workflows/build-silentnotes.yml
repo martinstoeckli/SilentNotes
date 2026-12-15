@@ -118,27 +118,24 @@ jobs:
       env:
         KeystoreGpgPassword: ${{ secrets.SILENTNOTESANDROIDKEYSTOREGPGPASSWORD }}
 
-    # Build application
-    # The keystore location seems to be relative to the csproj file, so we placed it in the same directory and pass only the filename
-    # - name: Build application
-    #   run: dotnet publish "${{ env.Project_Path }}" -c Release -f ${{ env.Target_Framework_Android }} -o ".\bin" -p:AndroidPackageFormats=aab -p:AndroidKeyStore=True -p:AndroidSigningKeyStore=silentnotes.keystore -p:AndroidSigningKeyAlias=androidmartinstoeckli -p:AndroidSigningKeyPass=${{ env.KeystorePassword }} -p:AndroidSigningStorePass=${{ env.KeystorePassword }}
-    #   env:
-    #     KeystorePassword: ${{ secrets.SILENTNOTESANDROIDKEYSTOREPASSWORD }}
+    # Create build output directory
+    - name: Create artifacts directory
+      run: New-Item -Path ".\artifacts" -ItemType "directory"
 
-    # APKs
-    - name: Build 
+    # APK for all platforms defined in the .csproj file
+    - name: Build APK all
       run: |
         dotnet publish "${{ env.Project_Path }}" -c Release -f ${{ env.Target_Framework_Android }} -o ".\bin\all" -p:AndroidPackageFormats=apk -p:AndroidKeyStore=True -p:AndroidSigningKeyStore=silentnotes.keystore -p:AndroidSigningKeyAlias=androidmartinstoeckli -p:AndroidSigningKeyPass=${{ env.KeystorePassword }} -p:AndroidSigningStorePass=${{ env.KeystorePassword }}
-        New-Item -Path ".\artifacts" -ItemType "directory"
-        $apks = Get-ChildItem -Path .\bin\all\* -Filter *Signed.apk -Recurse -File
+        $apks = Get-ChildItem -Path .\bin\all\* -Filter *Signed.apk -File
         Move-Item -Path $apks[0].FullName -Destination ".\artifacts\silentnotes.apk"
       env:
         KeystorePassword: ${{ secrets.SILENTNOTESANDROIDKEYSTOREPASSWORD }}
 
-    - name: Build 
+    # APK for only android-arm64
+    - name: Build APK android-arm64
       run: |
         dotnet publish "${{ env.Project_Path }}" -c Release -f ${{ env.Target_Framework_Android }} -o ".\bin\arm64" -p:RuntimeIdentifiers="${{ env.RuntimeIdentifiers }}" -p:AndroidPackageFormats=apk -p:AndroidKeyStore=True -p:AndroidSigningKeyStore=silentnotes.keystore -p:AndroidSigningKeyAlias=androidmartinstoeckli -p:AndroidSigningKeyPass=${{ env.KeystorePassword }} -p:AndroidSigningStorePass=${{ env.KeystorePassword }}
-        $apks = Get-ChildItem -Path .\bin\arm64\* -Filter *Signed.apk -Recurse -File
+        $apks = Get-ChildItem -Path .\bin\arm64\* -Filter *Signed.apk -File
         Move-Item -Path $apks[0].FullName -Destination ".\artifacts\silentnotes-arm64.apk"
       env:
         KeystorePassword: ${{ secrets.SILENTNOTESANDROIDKEYSTOREPASSWORD }}
@@ -150,21 +147,10 @@ jobs:
       run: Remove-Item -path "${{ env.Keystore_Path }}.asc"
 
     - name: Debug output files
-      if: true
+      if: false
       run: |
         $files = Get-ChildItem -Path .\bin\* -Recurse -File
         echo "Files in bin\: $files"
-
-    # - name: Collect aab files
-    #   run: |
-    #     New-Item -Path ".\artifacts" -ItemType "directory"
-    #     $aabs = Get-ChildItem -Path .\bin\* -Filter *Signed.aab -Recurse -File
-    #     Move-Item -Path $aabs[0].FullName -Destination ".\artifacts\silentnotes.aab"
-
-    # - name: Collect apk files
-    #   run: |
-    #     $apks = Get-ChildItem -Path .\bin\* -Filter *Signed.apk -Recurse -File
-    #     Move-Item -Path $apks[0].FullName -Destination ".\artifacts\silentnotes_arm64.apk"
 
     # Upload artifacts
     - name: Upload build artifacts
