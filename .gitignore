@@ -54,6 +54,9 @@ project.fragment.lock.json
 artifacts/
 **/Properties/launchSettings.json
 
+# Rust
+target/
+
 # StyleCop
 StyleCopReport.xml
 

@@ -1,0 +1,8 @@
+[workspace]
+members = ["crates/silentnotes_crypto", "crates/silentnotes_ffi"]
+resolver = "3"
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true
