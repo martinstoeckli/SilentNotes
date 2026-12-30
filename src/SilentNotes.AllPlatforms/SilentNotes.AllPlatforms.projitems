@@ -101,6 +101,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)Services\SynchronizationState.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Services\ThemeService.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Services\XmlFileService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)SilentNotesRustBridge.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)SnKeyboardShortcuts.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Stories\PullPushStory\DecryptCloudRepositoryStep.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Stories\PullPushStory\DownloadCloudRepositoryStep.cs" />

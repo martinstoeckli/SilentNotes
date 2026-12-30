@@ -5,6 +5,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SilentNotes.Crypto;
 using SilentNotes.Crypto.KeyDerivation;
 using SilentNotes.Crypto.SymmetricEncryption;
+using SilentNotes.Rust;
 using SilentNotes.Services;
 
 namespace SilentNotesTest.Crypto
@@ -70,6 +71,18 @@ namespace SilentNotesTest.Crypto
 
             ISymmetricEncryptionAlgorithm encryptor = new BouncyCastleXChaCha20();
             byte[] cipher = encryptor.Encrypt(message, key, nonce);
+            Assert.IsTrue(expectedCipher.SequenceEqual(cipher));
+        }
+
+        [TestMethod]
+        public void RustXChaCha20Poly1305CheckTestVector()
+        {
+            byte[] message = HexToBytes(@"4c616469657320616e642047656e746c656d656e206f662074686520636c617373206f66202739393a204966204920636f756c64206f6666657220796f75206f6e6c79206f6e652074697020666f7220746865206675747572652c2073756e73637265656e20776f756c642062652069742e");
+            byte[] key = HexToBytes(@"808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f");
+            byte[] nonce = HexToBytes(@"07000000404142434445464748494a4b0000000000000000");
+            byte[] expectedCipher = HexToBytes(@"453c0693a7407f04ff4c56aedb17a3c0a1afff01174930fc22287c33dbcf0ac8b89ad929530a1bb3ab5e69f24c7f6070c8f840c9abb4f69fbfc8a7ff5126faeebbb55805ee9c1cf2ce5a57263287aec5780f04ec324c3514122cfc3231fc1a8b718a62863730a2702bb76366116bed09e0fd" + "d4c860b7074be894fac9697399be5cc1");
+
+            byte[] cipher = SilentNotesRustBridge.XChaCha20Poly1305Encrypt(message, key, nonce);
             Assert.IsTrue(expectedCipher.SequenceEqual(cipher));
         }
 
@@ -158,6 +171,62 @@ namespace SilentNotesTest.Crypto
 
             string decryptedMessage = CryptoUtils.BytesToString(decryptor.Decrypt(cipher, key, nonce));
             Assert.AreEqual("The brown fox jumps over the lazy 🐢🖐🏿 doc.", decryptedMessage);
+        }
+
+        [TestMethod]
+        [Ignore]
+        public void EnsureCompatibilityBetweenRustAndBouncyCastle()
+        {
+            ICryptoRandomService randomGenerator = CommonMocksAndStubs.CryptoRandomService();
+            byte[] key = null;
+            byte[] nonce = null;
+            byte[] message = null;
+            byte[] cipher = null;
+            byte[] decrypted = null;
+
+            for (int round = 0; round < 10; round++)
+            {
+                message = randomGenerator.GetRandomBytes(1523687);
+
+                // BouncyCastleXChaCha20
+                ISymmetricEncryptionAlgorithm encryptorBouncyCastleXchacha = new BouncyCastleXChaCha20();
+                key = randomGenerator.GetRandomBytes(encryptorBouncyCastleXchacha.ExpectedKeySize);
+                nonce = randomGenerator.GetRandomBytes(encryptorBouncyCastleXchacha.ExpectedNonceSize);
+
+                cipher = encryptorBouncyCastleXchacha.Encrypt(message, key, nonce);
+                decrypted = SilentNotesRustBridge.XChaCha20Poly1305Decrypt(cipher, key, nonce);
+                CollectionAssert.AreEqual(message, decrypted);
+
+                cipher = SilentNotesRustBridge.XChaCha20Poly1305Encrypt(message, key, nonce);
+                decrypted = encryptorBouncyCastleXchacha.Decrypt(cipher, key, nonce);
+                CollectionAssert.AreEqual(message, decrypted);
+
+                // BouncyCastleAesGcm
+                ISymmetricEncryptionAlgorithm encryptorBouncyCastleAes = new BouncyCastleAesGcm();
+                key = randomGenerator.GetRandomBytes(encryptorBouncyCastleAes.ExpectedKeySize);
+                nonce = randomGenerator.GetRandomBytes(encryptorBouncyCastleAes.ExpectedNonceSize);
+
+                cipher = encryptorBouncyCastleAes.Encrypt(message, key, nonce);
+                decrypted = SilentNotesRustBridge.AesGcmDecrypt(cipher, key, nonce);
+                CollectionAssert.AreEqual(message, decrypted);
+
+                cipher = SilentNotesRustBridge.AesGcmEncrypt(message, key, nonce);
+                decrypted = encryptorBouncyCastleAes.Decrypt(cipher, key, nonce);
+                CollectionAssert.AreEqual(message, decrypted);
+
+                // BouncyCastleTwofishGcm
+                ISymmetricEncryptionAlgorithm encryptorBouncyCastleTwofish = new BouncyCastleTwofishGcm();
+                key = randomGenerator.GetRandomBytes(encryptorBouncyCastleTwofish.ExpectedKeySize);
+                nonce = randomGenerator.GetRandomBytes(encryptorBouncyCastleTwofish.ExpectedNonceSize);
+
+                cipher = encryptorBouncyCastleTwofish.Encrypt(message, key, nonce);
+                decrypted = SilentNotesRustBridge.TwofishGcmDecrypt(cipher, key, nonce);
+                CollectionAssert.AreEqual(message, decrypted);
+
+                cipher = SilentNotesRustBridge.TwofishGcmEncrypt(message, key, nonce);
+                decrypted = encryptorBouncyCastleTwofish.Decrypt(cipher, key, nonce);
+                CollectionAssert.AreEqual(message, decrypted);
+            }
         }
 
         [TestMethod]
