@@ -12,13 +12,13 @@ use twofish::Twofish;
 
 const KEY_SIZE: usize = 32; // Gets the size of the key in bytes (256 bits).
 const NONCE_SIZE: usize = 16; // Size of the nonce in bytes (128 bits).
-type TwofishGcmWith128Nonce = AesGcm<Twofish, U16>;
+type TwofishGcm = AesGcm<Twofish, U16>;
 
 /// Implementation of the [`SymmetricEncryptionAlgorithm`] trait, implementing the
 /// Twofish algorithm with the GCM mode (authenticated encryption).
-pub struct AesGcmEncryption;
+pub struct TwofishGcmEncryption;
 
-impl SymmetricEncryptionAlgorithm for AesGcmEncryption {
+impl SymmetricEncryptionAlgorithm for TwofishGcmEncryption {
     fn name(&self) -> &str {
         "twofish_gcm"
     }
@@ -31,11 +31,9 @@ impl SymmetricEncryptionAlgorithm for AesGcmEncryption {
             return Err(CryptoError::InvalidNonceSize);
         }
 
-        let encryptor =
-            TwofishGcmWith128Nonce::new_from_slice(key).map_err(|_| CryptoError::InvalidKeySize)?;
+        let encryptor = TwofishGcm::new_from_slice(key).map_err(|_| CryptoError::InvalidKeySize)?;
         let aes_nonce = Nonce::<U16>::try_from(nonce).map_err(|_| CryptoError::InvalidNonceSize)?;
-        let result = encryptor
-            .encrypt(&aes_nonce, message)
+        let result = Aead::encrypt(&encryptor, &aes_nonce, message)
             .map_err(|_| CryptoError::OperationFailed);
         result
     }
@@ -48,12 +46,10 @@ impl SymmetricEncryptionAlgorithm for AesGcmEncryption {
             return Err(CryptoError::InvalidNonceSize);
         }
 
-        let decryptor =
-            TwofishGcmWith128Nonce::new_from_slice(key).map_err(|_| CryptoError::InvalidKeySize)?;
+        let decryptor = TwofishGcm::new_from_slice(key).map_err(|_| CryptoError::InvalidKeySize)?;
         let aes_nonce = Nonce::<U16>::try_from(nonce).map_err(|_| CryptoError::InvalidNonceSize)?;
-        let result = decryptor
-            .decrypt(&aes_nonce, cipher)
-            .map_err(|_| CryptoError::OperationFailed);
+        let result =
+            Aead::decrypt(&decryptor, &aes_nonce, cipher).map_err(|_| CryptoError::OperationFailed);
         result
     }
 

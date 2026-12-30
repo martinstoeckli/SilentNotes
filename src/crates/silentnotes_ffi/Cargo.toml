@@ -3,4 +3,9 @@ name = "silentnotes_ffi"
 version = "0.1.0"
 edition = "2024"
 
+[lib]
+crate-type = ["cdylib"]
+
 [dependencies]
+silentnotes_crypto = { path = "../silentnotes_crypto" }
+zeroize = "1.9.2"
