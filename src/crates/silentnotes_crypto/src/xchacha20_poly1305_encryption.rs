@@ -9,13 +9,15 @@ use chacha20poly1305::{
     aead::{Aead, KeyInit},
 };
 
-const KEY_SIZE: usize = 32; // Gets the size of the key in bytes (256 bits).
-const NONCE_SIZE: usize = 24; // Size of the nonce in bytes (192 bits).
-
 /// Implementation of the [`SymmetricEncryptionAlgorithm`] trait, implementing the
 /// XChaCha20-Poly1305 algorithm (authenticated encryption). It is intended to be compatible with
 /// the libsodium library.
 pub struct Xchacha20Poly1305Encryption;
+
+impl Xchacha20Poly1305Encryption {
+    const KEY_SIZE: usize = 32; // Gets the size of the key in bytes (256 bits).
+    const NONCE_SIZE: usize = 24; // Size of the nonce in bytes (192 bits).
+}
 
 impl SymmetricEncryptionAlgorithm for Xchacha20Poly1305Encryption {
     fn name(&self) -> &str {
@@ -57,11 +59,11 @@ impl SymmetricEncryptionAlgorithm for Xchacha20Poly1305Encryption {
     }
 
     fn expected_key_size(&self) -> usize {
-        KEY_SIZE
+        Xchacha20Poly1305Encryption::KEY_SIZE
     }
 
     fn expected_nonce_size(&self) -> usize {
-        NONCE_SIZE
+        Xchacha20Poly1305Encryption::NONCE_SIZE
     }
 }
 
@@ -103,8 +105,10 @@ mod tests {
     #[test]
     fn encrypt_then_decrypt_returns_original_message() {
         let message = "The brown fox jumps over the lazy 🐢🖐🏿 doc.".as_bytes();
-        let key: [u8; KEY_SIZE] = [88; KEY_SIZE];
-        let nonce: [u8; NONCE_SIZE] = [99; NONCE_SIZE];
+        let key: [u8; Xchacha20Poly1305Encryption::KEY_SIZE] =
+            [88; Xchacha20Poly1305Encryption::KEY_SIZE];
+        let nonce: [u8; Xchacha20Poly1305Encryption::NONCE_SIZE] =
+            [99; Xchacha20Poly1305Encryption::NONCE_SIZE];
 
         let encryptor = Xchacha20Poly1305Encryption;
         let cipher = encryptor.encrypt(message, &key, &nonce).unwrap();
@@ -115,8 +119,10 @@ mod tests {
     #[test]
     fn encrypt_then_decrypt_returns_empty_message() {
         let message = [];
-        let key: [u8; KEY_SIZE] = [88; KEY_SIZE];
-        let nonce: [u8; NONCE_SIZE] = [99; NONCE_SIZE];
+        let key: [u8; Xchacha20Poly1305Encryption::KEY_SIZE] =
+            [88; Xchacha20Poly1305Encryption::KEY_SIZE];
+        let nonce: [u8; Xchacha20Poly1305Encryption::NONCE_SIZE] =
+            [99; Xchacha20Poly1305Encryption::NONCE_SIZE];
 
         let encryptor = Xchacha20Poly1305Encryption;
         let cipher = encryptor.encrypt(&message, &key, &nonce).unwrap();

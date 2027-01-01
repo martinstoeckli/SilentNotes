@@ -8,8 +8,10 @@ namespace SilentNotes.Rust
         public const int OK = 0;
         public const int InvalidKeySize = -1;
         public const int InvalidNonceSize = -2;
-        public const int OperationFailed = -3;
-        public const int NullPointer = -4;
+        public const int InvalidSalt = -3;
+        public const int InvalidCost = -4;
+        public const int OperationFailed = -5;
+        public const int NullPointer = -98;
         public const int Panic = -99;
 
         public static byte[] XChaCha20Poly1305Encrypt(byte[] message, byte[] key, byte[] nonce)
@@ -30,6 +32,9 @@ namespace SilentNotes.Rust
         public static byte[] TwofishGcmDecrypt(byte[] cipher, byte[] key, byte[] nonce)
             => EncryptOrDecrypt(NativeMethods.TwofishGcmDecrypt, cipher, key, nonce);
 
+        public static byte[] Pbkdf2(byte[] password, int expectedKeySizeBytes, byte[] salt, string cost)
+            => DeriveKey(NativeMethods.Pbkdf2, password, expectedKeySizeBytes, salt, cost);
+
         private delegate NativeMethods.ByteBufferResult CryptoFunction(
             byte[] input, nuint inputLen,
             byte[] key, nuint keyLen,
@@ -41,6 +46,32 @@ namespace SilentNotes.Rust
                 input, (nuint)input.Length,
                 key, (nuint)key.Length,
                 nonce, (nuint)nonce.Length);
+
+            using (var handle = new ByteBufferHandle(result.Buffer))
+            {
+                if (result.Error != OK)
+                    throw new RustCryptoException(result.Error);
+                else
+                    return handle.ToArray();
+            }
+        }
+
+        private delegate NativeMethods.ByteBufferResult KdfFunction(
+            byte[] password, nuint passwordLen,
+            nuint expectedKeySizeBytes,
+            byte[] salt, nuint saltLen,
+            string cost);
+
+        private static byte[] DeriveKey(KdfFunction function, byte[] password, int expectedKeySizeBytes, byte[] salt, string cost)
+        {
+            if (expectedKeySizeBytes < 0)
+                throw new RustCryptoException(InvalidKeySize);
+
+            var result = function(
+                password, (nuint)password.Length,
+                (nuint)expectedKeySizeBytes,
+                salt, (nuint)salt.Length,
+                cost);
 
             using (var handle = new ByteBufferHandle(result.Buffer))
             {
@@ -111,6 +142,13 @@ namespace SilentNotes.Rust
         [DllImport(LibraryName, EntryPoint = "sn_byte_buffer_free", CallingConvention = CallingConvention.Cdecl)]
         internal static extern void ByteBufferFree(
             ByteBuffer buffer, [MarshalAs(UnmanagedType.U1)] bool zeroize);
+
+        [DllImport(LibraryName, EntryPoint = "sn_pbkdf2", CallingConvention = CallingConvention.Cdecl)]
+        internal static extern ByteBufferResult Pbkdf2(
+            byte[] password, nuint passwordLen,
+            nuint expectedKeySizeBytes,
+            byte[] salt, nuint saltLen,
+            [MarshalAs(UnmanagedType.LPUTF8Str)] string cost);
     }
 
     /// <summary>

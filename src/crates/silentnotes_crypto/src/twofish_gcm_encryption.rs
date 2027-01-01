@@ -10,13 +10,16 @@ use aes_gcm::{
 };
 use twofish::Twofish;
 
-const KEY_SIZE: usize = 32; // Gets the size of the key in bytes (256 bits).
-const NONCE_SIZE: usize = 16; // Size of the nonce in bytes (128 bits).
 type TwofishGcm = AesGcm<Twofish, U16>;
 
 /// Implementation of the [`SymmetricEncryptionAlgorithm`] trait, implementing the
 /// Twofish algorithm with the GCM mode (authenticated encryption).
 pub struct TwofishGcmEncryption;
+
+impl TwofishGcmEncryption {
+    const KEY_SIZE: usize = 32; // Gets the size of the key in bytes (256 bits).
+    const NONCE_SIZE: usize = 16; // Size of the nonce in bytes (128 bits).
+}
 
 impl SymmetricEncryptionAlgorithm for TwofishGcmEncryption {
     fn name(&self) -> &str {
@@ -54,10 +57,10 @@ impl SymmetricEncryptionAlgorithm for TwofishGcmEncryption {
     }
 
     fn expected_key_size(&self) -> usize {
-        KEY_SIZE
+        TwofishGcmEncryption::KEY_SIZE
     }
 
     fn expected_nonce_size(&self) -> usize {
-        NONCE_SIZE
+        TwofishGcmEncryption::NONCE_SIZE
     }
 }

@@ -10,14 +10,17 @@ use aes_gcm::{
     aes::Aes256,
 };
 
-const KEY_SIZE: usize = 32; // Gets the size of the key in bytes (256 bits).
-const NONCE_SIZE: usize = 16; // Size of the nonce in bytes (128 bits).
 type Aes256GcmWith128Nonce = AesGcm<Aes256, U16>;
 
 /// Implementation of the [`SymmetricEncryptionAlgorithm`] trait, implementing the
 /// AES algorithm with the GCM mode (authenticated encryption). It is intended to be compatible
 /// with the libsodium library.
 pub struct AesGcmEncryption;
+
+impl AesGcmEncryption {
+    const KEY_SIZE: usize = 32; // Gets the size of the key in bytes (256 bits).
+    const NONCE_SIZE: usize = 16; // Size of the nonce in bytes (128 bits).
+}
 
 impl SymmetricEncryptionAlgorithm for AesGcmEncryption {
     fn name(&self) -> &str {
@@ -59,10 +62,10 @@ impl SymmetricEncryptionAlgorithm for AesGcmEncryption {
     }
 
     fn expected_key_size(&self) -> usize {
-        KEY_SIZE
+        AesGcmEncryption::KEY_SIZE
     }
 
     fn expected_nonce_size(&self) -> usize {
-        NONCE_SIZE
+        AesGcmEncryption::NONCE_SIZE
     }
 }

@@ -1,18 +1,23 @@
 use silentnotes_crypto::aes_gcm_encryption::AesGcmEncryption;
+use silentnotes_crypto::key_derivation_function::{KeyDerivationError, KeyDerivationFunction};
+use silentnotes_crypto::pbkdf2_key_derivation::Pbkdf2KeyDerivation;
 use silentnotes_crypto::symmetric_encryption_algorithm::{
     CryptoError, SymmetricEncryptionAlgorithm,
 };
 use silentnotes_crypto::twofish_gcm_encryption::TwofishGcmEncryption;
 use silentnotes_crypto::xchacha20_poly1305_encryption::Xchacha20Poly1305Encryption;
+use std::ffi::{CStr, c_char};
 use std::panic::{RefUnwindSafe, catch_unwind};
 use std::slice;
 use zeroize::Zeroize;
 
 pub const OK: i32 = 0;
 pub const ERR_INVALID_KEY_SIZE: i32 = -1;
-pub const ERR_INVALID_NONCE_SIZE: i32 = -2;
-pub const ERR_OPERATION_FAILED: i32 = -3;
-pub const ERR_NULL_POINTER: i32 = -4;
+pub const ERR_INVALID_NONCE: i32 = -2;
+pub const ERR_INVALID_SALT: i32 = -3;
+pub const ERR_INVALID_COST: i32 = -4;
+pub const ERR_OPERATION_FAILED: i32 = -5;
+pub const ERR_NULL_POINTER: i32 = -98;
 pub const ERR_PANIC: i32 = -99;
 
 /// Holds a byte array, so it can be passed as return value to other languages.
@@ -66,6 +71,22 @@ impl ByteBufferResult {
             buffer: ByteBuffer::null(),
             error: code,
         }
+    }
+}
+
+/// Frees a [`ByteBuffer`] returned by this library.
+///
+/// * `buffer` - Memory buffer to free.
+/// * `zeroize` - If true, the memory is overwritten with 0 before it is freed.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn sn_byte_buffer_free(buffer: ByteBuffer, zeroize: bool) {
+    if !buffer.ptr.is_null() {
+        let mut boxed: Box<[u8]> =
+            unsafe { Box::from_raw(std::ptr::slice_from_raw_parts_mut(buffer.ptr, buffer.len)) };
+        if zeroize {
+            boxed.zeroize();
+        }
+        drop(boxed);
     }
 }
 
@@ -207,22 +228,6 @@ pub unsafe extern "C" fn sn_twofish_gcm_decrypt(
     }
 }
 
-/// Frees a [`ByteBuffer`] returned by this library.
-///
-/// * `buffer` - Memory buffer to free.
-/// * `zeroize` - If true, the memory is overwritten with 0 before it is freed.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn sn_byte_buffer_free(buffer: ByteBuffer, zeroize: bool) {
-    if !buffer.ptr.is_null() {
-        let mut boxed: Box<[u8]> =
-            unsafe { Box::from_raw(std::ptr::slice_from_raw_parts_mut(buffer.ptr, buffer.len)) };
-        if zeroize {
-            boxed.zeroize();
-        }
-        drop(boxed);
-    }
-}
-
 unsafe fn encrypt_or_decrypt<T: SymmetricEncryptionAlgorithm + RefUnwindSafe>(
     cypher: T,
     encrypt: bool,
@@ -256,8 +261,74 @@ unsafe fn encrypt_or_decrypt<T: SymmetricEncryptionAlgorithm + RefUnwindSafe>(
 fn crypto_error_to_error_code(error: CryptoError) -> i32 {
     match error {
         CryptoError::InvalidKeySize => ERR_INVALID_KEY_SIZE,
-        CryptoError::InvalidNonceSize => ERR_INVALID_NONCE_SIZE,
+        CryptoError::InvalidNonceSize => ERR_INVALID_NONCE,
         _ => ERR_OPERATION_FAILED,
+    }
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn sn_pbkdf2(
+    password: *const u8,
+    password_len: usize,
+    expected_key_size_bytes: usize,
+    salt: *const u8,
+    salt_len: usize,
+    cost: *const c_char,
+) -> ByteBufferResult {
+    unsafe {
+        derivate_key(
+            Pbkdf2KeyDerivation,
+            password,
+            password_len,
+            expected_key_size_bytes,
+            salt,
+            salt_len,
+            cost,
+        )
+    }
+}
+
+unsafe fn derivate_key<T: KeyDerivationFunction + RefUnwindSafe>(
+    kdf: T,
+    password: *const u8,
+    password_len: usize,
+    expected_key_size_bytes: usize,
+    salt: *const u8,
+    salt_len: usize,
+    cost: *const c_char,
+) -> ByteBufferResult {
+    let result = catch_unwind(|| {
+        let (Some(password_slice), Some(salt_slice)) =
+            (unsafe { (make_slice(password, password_len), make_slice(salt, salt_len)) })
+        else {
+            return ByteBufferResult::err(ERR_NULL_POINTER);
+        };
+        if cost.is_null() {
+            return ByteBufferResult::err(ERR_NULL_POINTER);
+        }
+        let Ok(cost_str) = unsafe { CStr::from_ptr(cost) }.to_str() else {
+            return ByteBufferResult::err(ERR_INVALID_COST);
+        };
+
+        let result = kdf.derive_key_from_password_bytes(
+            password_slice,
+            expected_key_size_bytes,
+            salt_slice,
+            cost_str,
+        );
+        match result {
+            Ok(data) => ByteBufferResult::ok(data),
+            Err(e) => ByteBufferResult::err(key_derivation_error_to_error_code(e)),
+        }
+    });
+    result.unwrap_or_else(|_| ByteBufferResult::err(ERR_PANIC))
+}
+
+fn key_derivation_error_to_error_code(error: KeyDerivationError) -> i32 {
+    match error {
+        KeyDerivationError::InvalidSalt => ERR_INVALID_SALT,
+        KeyDerivationError::InvalidCost => ERR_INVALID_COST,
+        KeyDerivationError::InvalidKeySize => ERR_INVALID_KEY_SIZE,
     }
 }
 

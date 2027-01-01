@@ -33,7 +33,7 @@ impl Error for CryptoError {}
 
 /// Implementations of this trait can encrypt data with a specific encryption algorithm.
 pub trait SymmetricEncryptionAlgorithm {
-    /// Returns the name of the encryptor.
+    /// Gets the name of the encryptor.
     fn name(&self) -> &str;
 
     /// Encrypts a message with a binary key. The length of the expected key can be
